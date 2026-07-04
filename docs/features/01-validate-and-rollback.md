@@ -1,6 +1,6 @@
 # Feature 1 — Validate before reload, with rollback
 
-**Status:** planned
+**Status:** implemented
 **Effort:** small
 **Priority:** highest (safety)
 

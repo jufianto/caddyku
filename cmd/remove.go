@@ -22,17 +22,18 @@ var removeCmd = &cobra.Command{
 		}
 
 		label := sanitizeLabel(removeDomain)
-		cf := caddyfilePath()
 
-		if err := internal.RemoveBlock(cf, label); err != nil {
+		oldContent, err := internal.ReadCaddyfile(caddyfilePath())
+		if err != nil {
 			return err
 		}
-		fmt.Printf("Removed domain block for %s\n", removeDomain)
-
-		if !removeNoReload {
-			return reloadCaddy()
+		newContent, err := internal.RemoveBlockContent(oldContent, label)
+		if err != nil {
+			return err
 		}
-		return nil
+		fmt.Printf("Removing domain block for %s\n", removeDomain)
+
+		return applyCaddyfile(oldContent, newContent, !removeNoReload)
 	},
 }
 

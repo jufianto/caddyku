@@ -49,16 +49,14 @@ var syncCmd = &cobra.Command{
 			return nil
 		}
 
-		cf := caddyfilePath()
-		if err := internal.SyncBlocks(cf, blocks); err != nil {
+		oldContent, err := internal.ReadCaddyfile(caddyfilePath())
+		if err != nil {
 			return err
 		}
-		fmt.Printf("Synced %d project(s) into Caddyfile\n", len(blocks))
+		newContent := internal.SyncBlocksContent(oldContent, blocks)
+		fmt.Printf("Syncing %d project(s) into Caddyfile\n", len(blocks))
 
-		if !syncNoReload {
-			return reloadCaddy()
-		}
-		return nil
+		return applyCaddyfile(oldContent, newContent, !syncNoReload)
 	},
 }
 

@@ -41,45 +41,28 @@ func WriteCaddyfile(path, content string) error {
 	return os.WriteFile(path, []byte(content), 0644)
 }
 
-func AddBlock(path, label string, entries []DomainEntry) error {
-	content, err := ReadCaddyfile(path)
-	if err != nil {
-		return err
-	}
+// AddBlockContent returns content with the managed block for label added or replaced.
+func AddBlockContent(content, label string, entries []DomainEntry) string {
 	begin := beginPrefix + label
 	if strings.Contains(content, begin) {
-		content = replaceBlock(content, label, entries)
-	} else {
-		if len(content) > 0 && !strings.HasSuffix(content, "\n") {
-			content += "\n"
-		}
-		if len(content) > 0 {
-			content += "\n"
-		}
-		content += caddyfileBlock(label, entries)
+		return replaceBlock(content, label, entries)
 	}
-	return WriteCaddyfile(path, content)
+	return appendBlock(content, label, entries)
 }
 
-func RemoveBlock(path, label string) error {
-	content, err := ReadCaddyfile(path)
-	if err != nil {
-		return err
-	}
+// RemoveBlockContent returns content with the managed block for label removed.
+func RemoveBlockContent(content, label string) (string, error) {
 	begin := beginPrefix + label
 	if !strings.Contains(content, begin) {
-		return fmt.Errorf("no managed block found for label %q", label)
+		return "", fmt.Errorf("no managed block found for label %q", label)
 	}
-	content = deleteBlock(content, label)
-	return WriteCaddyfile(path, content)
+	return deleteBlock(content, label), nil
 }
 
-func SyncBlocks(path string, blocks map[string][]DomainEntry) error {
-	content, err := ReadCaddyfile(path)
-	if err != nil {
-		return err
-	}
-
+// SyncBlocksContent returns content with managed blocks matching exactly the
+// given set: stale blocks removed, existing ones replaced, new ones appended.
+// Unmanaged content is left untouched.
+func SyncBlocksContent(content string, blocks map[string][]DomainEntry) string {
 	existingLabels := findBlockLabels(content)
 	for _, label := range existingLabels {
 		if _, ok := blocks[label]; !ok {
@@ -92,17 +75,40 @@ func SyncBlocks(path string, blocks map[string][]DomainEntry) error {
 		if strings.Contains(content, begin) {
 			content = replaceBlock(content, label, entries)
 		} else {
-			if len(content) > 0 && !strings.HasSuffix(content, "\n") {
-				content += "\n"
-			}
-			if len(content) > 0 {
-				content += "\n"
-			}
-			content += caddyfileBlock(label, entries)
+			content = appendBlock(content, label, entries)
 		}
 	}
 
-	return WriteCaddyfile(path, content)
+	return content
+}
+
+func appendBlock(content, label string, entries []DomainEntry) string {
+	if len(content) > 0 && !strings.HasSuffix(content, "\n") {
+		content += "\n"
+	}
+	if len(content) > 0 {
+		content += "\n"
+	}
+	return content + caddyfileBlock(label, entries)
+}
+
+// BlockLabelAtLine returns the label of the managed block containing the given
+// 1-indexed line, or "" if the line is outside any managed block. Used to name
+// the offending block when caddy validate reports an error line.
+func BlockLabelAtLine(content string, line int) string {
+	current := ""
+	for i, l := range strings.Split(content, "\n") {
+		if strings.HasPrefix(l, beginPrefix) {
+			current = strings.TrimSpace(strings.TrimPrefix(l, beginPrefix))
+		}
+		if i+1 == line {
+			return current
+		}
+		if strings.HasPrefix(l, endPrefix) {
+			current = ""
+		}
+	}
+	return ""
 }
 
 func ListDomains(path string) ([]string, error) {

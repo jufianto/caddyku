@@ -22,8 +22,12 @@ var addCmd = &cobra.Command{
 	Example: `  caddyku add --domain app.com --upstream myapp-backend:8080
   caddyku add --config ~/projects/myapp/caddyku.yaml`,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		cf := caddyfilePath()
+		oldContent, err := internal.ReadCaddyfile(caddyfilePath())
+		if err != nil {
+			return err
+		}
 
+		var newContent string
 		if addConfig != "" {
 			cfg, err := internal.ParseConfig(addConfig)
 			if err != nil {
@@ -31,26 +35,19 @@ var addCmd = &cobra.Command{
 			}
 			label := labelFromPath(addConfig)
 			entries := toInternalEntries(cfg.Domains)
-			if err := internal.AddBlock(cf, label, entries); err != nil {
-				return err
-			}
-			fmt.Printf("Added %d domain(s) from %s (label: %s)\n", len(entries), addConfig, label)
+			newContent = internal.AddBlockContent(oldContent, label, entries)
+			fmt.Printf("Adding %d domain(s) from %s (label: %s)\n", len(entries), addConfig, label)
 		} else {
 			if addDomain == "" || addUpstream == "" {
 				return fmt.Errorf("--domain and --upstream are required when not using --config")
 			}
 			label := sanitizeLabel(addDomain)
 			entries := []internal.DomainEntry{{Domain: addDomain, Upstream: addUpstream}}
-			if err := internal.AddBlock(cf, label, entries); err != nil {
-				return err
-			}
-			fmt.Printf("Added %s -> %s\n", addDomain, addUpstream)
+			newContent = internal.AddBlockContent(oldContent, label, entries)
+			fmt.Printf("Adding %s -> %s\n", addDomain, addUpstream)
 		}
 
-		if !addNoReload {
-			return reloadCaddy()
-		}
-		return nil
+		return applyCaddyfile(oldContent, newContent, !addNoReload)
 	},
 }
 

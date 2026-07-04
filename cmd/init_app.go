@@ -108,14 +108,15 @@ var initAppCmd = &cobra.Command{
 			fmt.Printf("Wrote %s\n", configPath)
 
 			label := filepath.Base(absDir)
-			cf := caddyfilePath()
-			if err := internal.AddBlock(cf, label, appCfg.Domains); err != nil {
-				return fmt.Errorf("updating Caddyfile: %w", err)
+			oldContent, err := internal.ReadCaddyfile(caddyfilePath())
+			if err != nil {
+				return err
 			}
-			fmt.Printf("Added %d domain(s) to Caddyfile\n", len(appCfg.Domains))
+			newContent := internal.AddBlockContent(oldContent, label, appCfg.Domains)
+			fmt.Printf("Adding %d domain(s) to Caddyfile\n", len(appCfg.Domains))
 
-			if !initAppNoReload {
-				return reloadCaddy()
+			if err := applyCaddyfile(oldContent, newContent, !initAppNoReload); err != nil {
+				return fmt.Errorf("updating Caddyfile: %w", err)
 			}
 		}
 
