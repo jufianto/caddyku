@@ -80,6 +80,55 @@ func TestRemoveBlockContent(t *testing.T) {
 	}
 }
 
+func TestRemoveDomainContent(t *testing.T) {
+	// Block "myapp" holds two domains under a project label that does not
+	// match either domain name.
+	content := AddBlockContent("", "myapp", entries("myapp.com", "b:1", "api.myapp.com", "b:1"))
+
+	got, removed, err := RemoveDomainContent(content, "api.myapp.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(removed) != 1 || removed[0] != "api.myapp.com" {
+		t.Errorf("removed = %v", removed)
+	}
+	if strings.Contains(got, "api.myapp.com") || !strings.Contains(got, "myapp.com {") {
+		t.Errorf("wrong entry removed:\n%s", got)
+	}
+
+	// Removing the last entry drops the whole block.
+	got, _, err = RemoveDomainContent(got, "myapp.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(got, "caddyku:myapp") {
+		t.Errorf("empty block left behind:\n%s", got)
+	}
+
+	if _, _, err := RemoveDomainContent(content, "nope.com"); err == nil {
+		t.Error("expected error for unknown domain")
+	}
+}
+
+func TestRemoveDomainContentTakesWWWRedirect(t *testing.T) {
+	content := AddBlockContent("", "myapp", []DomainEntry{{
+		Domain:      "myapp.com",
+		Upstream:    "b:1",
+		RedirectWWW: true,
+	}})
+
+	got, removed, err := RemoveDomainContent(content, "myapp.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(removed) != 2 {
+		t.Errorf("removed = %v, want domain plus its www redirect", removed)
+	}
+	if strings.Contains(got, "www.myapp.com") {
+		t.Errorf("generated www redirect left behind:\n%s", got)
+	}
+}
+
 func TestSyncBlocksContent(t *testing.T) {
 	unmanaged := "hand.example.com {\n    respond \"hi\"\n}\n"
 	content := AddBlockContent(unmanaged, "stale", entries("stale.com", "s:1"))

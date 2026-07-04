@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/jufianto/caddyku/internal"
 	"github.com/spf13/cobra"
@@ -22,13 +23,11 @@ var removeCmd = &cobra.Command{
 			return fmt.Errorf("--domain is required")
 		}
 
-		label := sanitizeLabel(removeDomain)
-
 		oldContent, err := internal.ReadCaddyfile(caddyfilePath())
 		if err != nil {
 			return err
 		}
-		newContent, err := internal.RemoveBlockContent(oldContent, label)
+		newContent, removed, err := internal.RemoveDomainContent(oldContent, removeDomain)
 		if err != nil {
 			return err
 		}
@@ -36,7 +35,7 @@ var removeCmd = &cobra.Command{
 			previewCaddyfile(oldContent, newContent)
 			return nil
 		}
-		fmt.Printf("Removing domain block for %s\n", removeDomain)
+		fmt.Printf("Removing %s\n", strings.Join(removed, ", "))
 
 		return applyCaddyfile(oldContent, newContent, !removeNoReload)
 	},

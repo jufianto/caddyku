@@ -69,6 +69,34 @@ func RemoveBlockContent(content, label string) (string, error) {
 	return deleteBlock(content, label), nil
 }
 
+// RemoveDomainContent removes the entry for domain from whichever managed
+// block declares it, whatever the block's label. If it was the block's last
+// entry the whole block goes, and a www redirect generated for the domain is
+// removed with it. Returns the new content and the site addresses removed.
+func RemoveDomainContent(content, domain string) (string, []string, error) {
+	wwwRedirect := fmt.Sprintf("redir https://%s{uri} 308", domain)
+	for _, b := range ParseManagedBlocks(content) {
+		var remaining []DomainEntry
+		var removed []string
+		for _, e := range b.Entries {
+			if e.Domain == domain || (e.Domain == "www."+domain && strings.TrimSpace(e.Body) == wwwRedirect) {
+				removed = append(removed, e.Domain)
+				continue
+			}
+			remaining = append(remaining, e)
+		}
+		if len(removed) == 0 {
+			continue
+		}
+		if len(remaining) == 0 {
+			out, err := RemoveBlockContent(content, b.Label)
+			return out, removed, err
+		}
+		return AddBlockContent(content, b.Label, remaining), removed, nil
+	}
+	return "", nil, fmt.Errorf("domain %q not found in any managed block", domain)
+}
+
 // SyncBlocksContent returns content with managed blocks matching exactly the
 // given set: stale blocks removed, existing ones replaced, new ones appended.
 // Unmanaged content is left untouched.

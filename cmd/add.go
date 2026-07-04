@@ -72,9 +72,10 @@ func labelFromPath(path string) string {
 
 func sanitizeLabel(s string) string {
 	s = strings.ToLower(s)
-	s = strings.ReplaceAll(s, ".", "-")
-	s = strings.ReplaceAll(s, " ", "-")
-	return s
+	for _, c := range []string{".", " ", ":", "/", "*"} {
+		s = strings.ReplaceAll(s, c, "-")
+	}
+	return strings.Trim(s, "-")
 }
 
 func toInternalEntries(domains []internal.DomainEntry) []internal.DomainEntry {
