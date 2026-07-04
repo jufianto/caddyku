@@ -3,14 +3,22 @@ package internal
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
 
+type BasicAuth struct {
+	User string `yaml:"user"`
+	Hash string `yaml:"hash"`
+}
+
 type DomainEntry struct {
-	Domain   string `yaml:"domain"`
-	Upstream string `yaml:"upstream"`
-	Body     string `yaml:"body"`
+	Domain      string     `yaml:"domain"`
+	Upstream    string     `yaml:"upstream,omitempty"`
+	Body        string     `yaml:"body,omitempty"`
+	RedirectWWW bool       `yaml:"redirect_www,omitempty"`
+	BasicAuth   *BasicAuth `yaml:"basic_auth,omitempty"`
 }
 
 type AppConfig struct {
@@ -56,6 +64,25 @@ func ValidateDomains(cfg *AppConfig) error {
 		}
 		if domain.Upstream != "" && domain.Body != "" {
 			return fmt.Errorf("domain %q cannot define both upstream and body", domain.Domain)
+		}
+		if domain.Body != "" && (domain.RedirectWWW || domain.BasicAuth != nil) {
+			return fmt.Errorf("domain %q cannot combine body with redirect_www or basic_auth; put the directives in the body instead", domain.Domain)
+		}
+		if domain.RedirectWWW {
+			if strings.HasPrefix(domain.Domain, "www.") {
+				return fmt.Errorf("domain %q already starts with www.; redirect_www does not apply", domain.Domain)
+			}
+			if strings.Contains(domain.Domain, "*") {
+				return fmt.Errorf("domain %q is a wildcard; redirect_www does not apply", domain.Domain)
+			}
+		}
+		if auth := domain.BasicAuth; auth != nil {
+			if auth.User == "" || auth.Hash == "" {
+				return fmt.Errorf("domain %q basic_auth needs both user and hash", domain.Domain)
+			}
+			if !strings.HasPrefix(auth.Hash, "$2") {
+				return fmt.Errorf("domain %q basic_auth hash must be a bcrypt hash; generate one with: docker compose exec caddy caddy hash-password", domain.Domain)
+			}
 		}
 	}
 	return nil

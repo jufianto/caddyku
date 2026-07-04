@@ -364,6 +364,42 @@ Rules:
 2. `body` is raw Caddy config placed inside the domain block.
 3. Caddy validates the final config during reload.
 
+### Common patterns without raw config
+
+Two things come up so often they have their own YAML fields, composable with `upstream` (but not with `body` — if you write raw config, you own the whole block):
+
+```yaml
+domains:
+  - domain: myapp.com
+    upstream: myapp-backend:8080
+    redirect_www: true          # also serve www.myapp.com as a 308 to myapp.com
+    basic_auth:                 # password-protect the site (e.g. staging)
+      user: admin
+      hash: "$2a$14$..."        # bcrypt hash, see below
+```
+
+Generated Caddyfile:
+
+```caddyfile
+www.myapp.com {
+    redir https://myapp.com{uri} 308
+}
+
+myapp.com {
+    basic_auth {
+        admin $2a$14$...
+    }
+    reverse_proxy myapp-backend:8080
+}
+```
+
+Generate the bcrypt hash with the caddy container itself:
+
+```bash
+cd ~/projects/caddy-proxy
+docker compose exec caddy caddy hash-password
+```
+
 ## Caddyfile format
 
 `caddyku` uses marker comments to manage its blocks without touching anything else:

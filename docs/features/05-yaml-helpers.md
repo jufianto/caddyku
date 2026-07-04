@@ -1,6 +1,6 @@
 # Feature 5 — Declarative helpers in `caddyku.yaml`
 
-**Status:** planned
+**Status:** implemented
 **Effort:** medium
 **Priority:** later (after 1–4)
 

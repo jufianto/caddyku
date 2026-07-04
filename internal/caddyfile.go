@@ -14,10 +14,20 @@ func caddyfileBlock(label string, entries []DomainEntry) string {
 	var sb strings.Builder
 	sb.WriteString(beginPrefix + label + "\n")
 	for _, e := range entries {
+		if e.RedirectWWW {
+			sb.WriteString("www." + e.Domain + " {\n")
+			sb.WriteString(fmt.Sprintf("    redir https://%s{uri} 308\n", e.Domain))
+			sb.WriteString("}\n\n")
+		}
 		sb.WriteString(e.Domain + " {\n")
 		if e.Body != "" {
 			sb.WriteString(indentBlock(e.Body))
 		} else {
+			if e.BasicAuth != nil {
+				sb.WriteString("    basic_auth {\n")
+				sb.WriteString(fmt.Sprintf("        %s %s\n", e.BasicAuth.User, e.BasicAuth.Hash))
+				sb.WriteString("    }\n")
+			}
 			sb.WriteString(fmt.Sprintf("    reverse_proxy %s\n", e.Upstream))
 		}
 		sb.WriteString("}\n\n")
