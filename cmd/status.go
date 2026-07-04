@@ -80,18 +80,40 @@ var statusCmd = &cobra.Command{
 
 // entryStatus checks one domain's route and returns the upstream to display,
 // the verdict, and whether the entry is healthy (skipped counts as healthy).
+// Every upstream host of the entry is checked; hosts that cannot be a local
+// container (IPs, dotted DNS names, localhost) are skipped, not failed.
 func entryStatus(e internal.DomainEntry, running, attached map[string]bool) (string, string, bool) {
-	if e.Upstream == "" {
-		return "(custom body)", "skipped", true
+	hosts := internal.UpstreamHosts(e)
+
+	display := e.Upstream
+	if display == "" {
+		if len(hosts) > 0 {
+			display = "(body) " + strings.Join(hosts, ", ")
+		} else {
+			display = "(custom body)"
+		}
 	}
-	host, _, _ := strings.Cut(strings.Fields(e.Upstream)[0], ":")
-	switch {
-	case !running[host]:
-		return e.Upstream, "container not running", false
-	case !attached[host]:
-		return e.Upstream, "container not on " + internal.CaddyNetwork, false
+
+	if len(hosts) == 0 {
+		return display, "skipped (no upstream to check)", true
 	}
-	return e.Upstream, "OK", true
+
+	external := 0
+	for _, host := range hosts {
+		switch {
+		case running[host] && attached[host]:
+		case running[host]:
+			return display, host + " not on " + internal.CaddyNetwork, false
+		case internal.ExternalHost(host):
+			external++
+		default:
+			return display, host + " not running", false
+		}
+	}
+	if external == len(hosts) {
+		return display, "skipped (external upstream)", true
+	}
+	return display, "OK", true
 }
 
 func init() {
