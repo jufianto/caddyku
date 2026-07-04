@@ -129,6 +129,37 @@ func TestRemoveDomainContentTakesWWWRedirect(t *testing.T) {
 	}
 }
 
+func TestDomainOwner(t *testing.T) {
+	content := AddBlockContent("", "myapp", entries("myapp.com", "b:1"))
+
+	if owner := DomainOwner(content, "myapp.com", ""); owner != "myapp" {
+		t.Errorf("got %q, want myapp", owner)
+	}
+	if owner := DomainOwner(content, "myapp.com", "myapp"); owner != "" {
+		t.Errorf("own label must be excluded, got %q", owner)
+	}
+	if owner := DomainOwner(content, "other.com", ""); owner != "" {
+		t.Errorf("unknown domain, got %q", owner)
+	}
+}
+
+func TestFindDuplicateDomain(t *testing.T) {
+	if err := FindDuplicateDomain(map[string][]DomainEntry{
+		"a": entries("a.com", "a:1"),
+		"b": entries("b.com", "b:1"),
+	}); err != nil {
+		t.Errorf("no duplicates, got %v", err)
+	}
+
+	err := FindDuplicateDomain(map[string][]DomainEntry{
+		"a": entries("shared.com", "a:1"),
+		"b": entries("shared.com", "b:1"),
+	})
+	if err == nil || !strings.Contains(err.Error(), "shared.com") {
+		t.Errorf("expected duplicate error naming the domain, got %v", err)
+	}
+}
+
 func TestSyncBlocksContent(t *testing.T) {
 	unmanaged := "hand.example.com {\n    respond \"hi\"\n}\n"
 	content := AddBlockContent(unmanaged, "stale", entries("stale.com", "s:1"))

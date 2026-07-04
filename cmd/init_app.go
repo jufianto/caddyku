@@ -112,6 +112,11 @@ var initAppCmd = &cobra.Command{
 			if err != nil {
 				return err
 			}
+			for _, e := range appCfg.Domains {
+				if owner := internal.DomainOwner(oldContent, e.Domain, label); owner != "" {
+					return fmt.Errorf("domain %q is already managed by project %q; remove it there first", e.Domain, owner)
+				}
+			}
 			newContent := internal.AddBlockContent(oldContent, label, appCfg.Domains)
 			fmt.Printf("Adding %d domain(s) to Caddyfile\n", len(appCfg.Domains))
 

@@ -52,6 +52,10 @@ var syncCmd = &cobra.Command{
 			return nil
 		}
 
+		if err := internal.FindDuplicateDomain(blocks); err != nil {
+			return err
+		}
+
 		oldContent, err := internal.ReadCaddyfile(caddyfilePath())
 		if err != nil {
 			return err

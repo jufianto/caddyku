@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"sort"
 	"strings"
 )
 
@@ -67,6 +68,43 @@ func RemoveBlockContent(content, label string) (string, error) {
 		return "", fmt.Errorf("no managed block found for label %q", label)
 	}
 	return deleteBlock(content, label), nil
+}
+
+// DomainOwner returns the label of the managed block that declares domain,
+// ignoring excludeLabel (the block about to be rewritten), or "".
+func DomainOwner(content, domain, excludeLabel string) string {
+	for _, b := range ParseManagedBlocks(content) {
+		if b.Label == excludeLabel {
+			continue
+		}
+		for _, e := range b.Entries {
+			if e.Domain == domain {
+				return b.Label
+			}
+		}
+	}
+	return ""
+}
+
+// FindDuplicateDomain reports the first domain declared by two projects, so
+// sync can fail with a useful message instead of a caddy validation error.
+func FindDuplicateDomain(blocks map[string][]DomainEntry) error {
+	labels := make([]string, 0, len(blocks))
+	for label := range blocks {
+		labels = append(labels, label)
+	}
+	sort.Strings(labels)
+
+	owner := map[string]string{}
+	for _, label := range labels {
+		for _, e := range blocks[label] {
+			if prev, ok := owner[e.Domain]; ok {
+				return fmt.Errorf("domain %q is declared by both %q and %q; remove it from one caddyku.yaml", e.Domain, prev, label)
+			}
+			owner[e.Domain] = label
+		}
+	}
+	return nil
 }
 
 // RemoveDomainContent removes the entry for domain from whichever managed

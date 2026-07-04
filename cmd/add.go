@@ -28,25 +28,31 @@ var addCmd = &cobra.Command{
 			return err
 		}
 
-		var newContent string
+		var label string
+		var entries []internal.DomainEntry
 		if addConfig != "" {
 			cfg, err := internal.ParseConfig(addConfig)
 			if err != nil {
 				return err
 			}
-			label := labelFromPath(addConfig)
-			entries := toInternalEntries(cfg.Domains)
-			newContent = internal.AddBlockContent(oldContent, label, entries)
+			label = labelFromPath(addConfig)
+			entries = toInternalEntries(cfg.Domains)
 			fmt.Printf("Adding %d domain(s) from %s (label: %s)\n", len(entries), addConfig, label)
 		} else {
 			if addDomain == "" || addUpstream == "" {
 				return fmt.Errorf("--domain and --upstream are required when not using --config")
 			}
-			label := sanitizeLabel(addDomain)
-			entries := []internal.DomainEntry{{Domain: addDomain, Upstream: addUpstream}}
-			newContent = internal.AddBlockContent(oldContent, label, entries)
+			label = sanitizeLabel(addDomain)
+			entries = []internal.DomainEntry{{Domain: addDomain, Upstream: addUpstream}}
 			fmt.Printf("Adding %s -> %s\n", addDomain, addUpstream)
 		}
+
+		for _, e := range entries {
+			if owner := internal.DomainOwner(oldContent, e.Domain, label); owner != "" {
+				return fmt.Errorf("domain %q is already managed by project %q; remove it there first", e.Domain, owner)
+			}
+		}
+		newContent := internal.AddBlockContent(oldContent, label, entries)
 
 		if addDryRun {
 			previewCaddyfile(oldContent, newContent)

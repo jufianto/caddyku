@@ -55,10 +55,15 @@ func ValidateDomains(cfg *AppConfig) error {
 	if len(cfg.Domains) == 0 {
 		return fmt.Errorf("config has no domains defined")
 	}
+	seen := map[string]bool{}
 	for _, domain := range cfg.Domains {
 		if domain.Domain == "" {
 			return fmt.Errorf("domain entry is missing domain")
 		}
+		if seen[domain.Domain] {
+			return fmt.Errorf("domain %q is declared twice", domain.Domain)
+		}
+		seen[domain.Domain] = true
 		if domain.Upstream == "" && domain.Body == "" {
 			return fmt.Errorf("domain %q must define upstream or body", domain.Domain)
 		}
