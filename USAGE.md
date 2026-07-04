@@ -1,6 +1,7 @@
-# caddyku — The Complete Guide
+# caddyku — Usage Guide
 
-One document that explains what caddyku is, why it exists, and how to use every feature.
+Everything you need in one document: what caddyku is, why it exists, and how to use every
+feature. (For flag-by-flag reference, see the [README](README.md).)
 
 ## What problem does this solve?
 
@@ -265,10 +266,24 @@ Global flags (defaults fit the standard layout): `--proxy-dir` (`~/projects/cadd
 
 ## Can it handle my complicated Caddy setup?
 
-Almost certainly — see [compatibility.md](compatibility.md) for the full matrix. The short
-version: simple things are YAML fields, anything inside a site block goes in `body:`,
-whole-file things (global options, snippets) are hand-written and preserved, and plugins
-come from swapping the Caddy image. Validation-with-rollback protects all four paths.
+Almost certainly. Anything Caddy can do runs under caddyku through one of four paths, and
+validation-with-rollback protects all of them:
+
+1. **YAML fields** — proxying, load balancing (`upstream: "a:8080 b:8080"`), www
+   redirect, basic auth, wildcard domains.
+2. **`body:`** — anything that lives inside a site block: path routing, headers,
+   websockets, gRPC, custom TLS, `import` of your snippets.
+3. **Hand-written Caddyfile content** — whole-file constructs like the global options
+   block (ACME email, `on_demand_tls`) and snippet definitions. Write them at the top of
+   the Caddyfile; caddyku never touches anything outside its `# BEGIN/END caddyku:`
+   markers, and `list` shows your hand-written sites as `(unmanaged)`.
+4. **A custom Caddy image** — for plugins (DNS-challenge wildcard certs, rate limiting):
+   swap `image:` in the proxy's compose file. Validation runs inside *your* container, so
+   plugin directives validate correctly.
+
+Two things to know: use `container_name` for upstreams (network aliases aren't
+health-checked — `init-app` sets this up for you), and edit `caddyku.yaml` rather than
+hand-editing inside the markers, because caddyku regenerates those blocks.
 
 ## Mental model in one paragraph
 

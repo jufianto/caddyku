@@ -4,6 +4,8 @@ A CLI wrapper around [Caddy](https://caddyserver.com/) that manages a single sha
 
 Caddy already handles everything — HTTPS, Let's Encrypt, hot reload. `caddyku` just makes it easy to register and remove domains across multiple projects without manually editing `Caddyfile` every time.
 
+> **New here?** [USAGE.md](USAGE.md) walks through the whole thing by use case — setup, everyday workflows, troubleshooting 502s, and how far you can push the Caddy config. This README is the reference.
+
 ## How it works
 
 ```

@@ -2,7 +2,11 @@
 
 CLI wrapper around Caddy that manages a single shared reverse proxy for multiple Docker
 Compose projects on one VPS. It edits one managed `Caddyfile` and reloads Caddy — nothing
-more. Full user docs in `README.md`; feature plans in `docs/roadmap.md`.
+more.
+
+Docs split: `README.md` and `USAGE.md` at the root are **public-facing** (reference and
+use-case guide). Everything under `docs/` is **internal** working material (plans, specs,
+compatibility research) — keep user docs out of there.
 
 ## Architecture
 
