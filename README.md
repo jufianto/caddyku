@@ -63,6 +63,13 @@ caddyku --help
 caddyku version
 ```
 
+Updating later is one command — it downloads the right binary for your platform, verifies
+its checksum, and replaces itself:
+
+```bash
+caddyku upgrade          # (sudo caddyku upgrade if it lives in /usr/local/bin)
+```
+
 ### Option 2 — Install with Go
 
 If you have Go 1.26+ installed (older Go 1.21+ also works — it auto-downloads the required toolchain):
@@ -196,6 +203,7 @@ This scans `~/projects/*/caddyku.yaml`, merges all domains into the `Caddyfile`,
 | `caddyku list` | List domains with their project and upstream (`--check` adds health) |
 | `caddyku status` | Check the proxy, the network, and every domain's upstream container |
 | `caddyku init-app` | Patch an app's docker-compose.yml and create caddyku.yaml |
+| `caddyku upgrade` | Upgrade caddyku itself to the latest release (`--check` to only look) |
 
 Every mutating command (`add`, `remove`, `sync`) validates the new Caddyfile inside the container before reloading and restores the previous one if anything fails, and supports `--dry-run` to preview the change as a diff without writing anything.
 

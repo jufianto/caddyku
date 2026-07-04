@@ -3,6 +3,14 @@
 All notable changes to caddyku are documented here. Versions follow
 [SemVer](https://semver.org); the format follows [Keep a Changelog](https://keepachangelog.com).
 
+## [Unreleased]
+
+### Added
+
+- **`caddyku upgrade`** — self-update from GitHub Releases: downloads the binary for the
+  current platform, verifies its SHA-256 against the release checksums, and atomically
+  replaces itself. `--check` only reports whether a newer release exists.
+
 ## [v0.2.0] — 2026-07-05
 
 The safety-and-diagnostics release: caddyku can no longer break your Caddyfile, and can

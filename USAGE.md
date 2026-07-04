@@ -255,6 +255,7 @@ combine with `upstream` only — with `body` you write everything yourself.
 | `caddyku status` | Something is 502ing — find out why |
 | `caddyku list` | See every domain on the server |
 | `caddyku reload` | Manually reload Caddy (rarely needed — the others do it for you) |
+| `caddyku upgrade` | Update caddyku itself to the latest release (`--check` to just look) |
 
 Flags that work on `add` / `remove` / `sync`:
 
