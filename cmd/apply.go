@@ -54,6 +54,19 @@ func applyCaddyfile(oldContent, newContent string, reload bool) error {
 	return nil
 }
 
+// previewCaddyfile prints the pending change as a diff without writing
+// anything or touching docker.
+func previewCaddyfile(oldContent, newContent string) {
+	if newContent == oldContent {
+		fmt.Println("No changes.")
+		return
+	}
+	fmt.Println("--- Caddyfile (current)")
+	fmt.Println("+++ Caddyfile (proposed)")
+	fmt.Print(internal.UnifiedDiff(oldContent, newContent))
+	fmt.Println("\nNo changes written. Run without --dry-run to apply.")
+}
+
 func caddyProxyRunning() bool {
 	id, err := internal.ComposeRunningID(proxyDir, caddyService)
 	return err == nil && id != ""

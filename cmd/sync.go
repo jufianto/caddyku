@@ -9,7 +9,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var syncNoReload bool
+var (
+	syncNoReload bool
+	syncDryRun   bool
+)
 
 var syncCmd = &cobra.Command{
 	Use:   "sync",
@@ -54,6 +57,10 @@ var syncCmd = &cobra.Command{
 			return err
 		}
 		newContent := internal.SyncBlocksContent(oldContent, blocks)
+		if syncDryRun {
+			previewCaddyfile(oldContent, newContent)
+			return nil
+		}
 		fmt.Printf("Syncing %d project(s) into Caddyfile\n", len(blocks))
 
 		return applyCaddyfile(oldContent, newContent, !syncNoReload)
@@ -62,5 +69,6 @@ var syncCmd = &cobra.Command{
 
 func init() {
 	syncCmd.Flags().BoolVar(&syncNoReload, "no-reload", false, "skip caddy reload after sync")
+	syncCmd.Flags().BoolVar(&syncDryRun, "dry-run", false, "show the Caddyfile diff without writing or reloading")
 	rootCmd.AddCommand(syncCmd)
 }

@@ -14,6 +14,7 @@ var (
 	addUpstream string
 	addConfig   string
 	addNoReload bool
+	addDryRun   bool
 )
 
 var addCmd = &cobra.Command{
@@ -47,6 +48,10 @@ var addCmd = &cobra.Command{
 			fmt.Printf("Adding %s -> %s\n", addDomain, addUpstream)
 		}
 
+		if addDryRun {
+			previewCaddyfile(oldContent, newContent)
+			return nil
+		}
 		return applyCaddyfile(oldContent, newContent, !addNoReload)
 	},
 }
@@ -56,6 +61,7 @@ func init() {
 	addCmd.Flags().StringVar(&addUpstream, "upstream", "", "upstream container:port (e.g. myapp-backend:8080)")
 	addCmd.Flags().StringVar(&addConfig, "config", "", "path to caddyku.yaml file")
 	addCmd.Flags().BoolVar(&addNoReload, "no-reload", false, "skip caddy reload after adding")
+	addCmd.Flags().BoolVar(&addDryRun, "dry-run", false, "show the Caddyfile diff without writing or reloading")
 	rootCmd.AddCommand(addCmd)
 }
 

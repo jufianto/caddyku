@@ -1,6 +1,6 @@
 # Feature 3 — `--dry-run` for add / remove / sync
 
-**Status:** planned
+**Status:** implemented
 **Effort:** small (mostly falls out of feature 1's refactor)
 **Priority:** medium
 

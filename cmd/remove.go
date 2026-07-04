@@ -10,6 +10,7 @@ import (
 var (
 	removeDomain   string
 	removeNoReload bool
+	removeDryRun   bool
 )
 
 var removeCmd = &cobra.Command{
@@ -31,6 +32,10 @@ var removeCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
+		if removeDryRun {
+			previewCaddyfile(oldContent, newContent)
+			return nil
+		}
 		fmt.Printf("Removing domain block for %s\n", removeDomain)
 
 		return applyCaddyfile(oldContent, newContent, !removeNoReload)
@@ -40,5 +45,6 @@ var removeCmd = &cobra.Command{
 func init() {
 	removeCmd.Flags().StringVar(&removeDomain, "domain", "", "domain to remove")
 	removeCmd.Flags().BoolVar(&removeNoReload, "no-reload", false, "skip caddy reload after removing")
+	removeCmd.Flags().BoolVar(&removeDryRun, "dry-run", false, "show the Caddyfile diff without writing or reloading")
 	rootCmd.AddCommand(removeCmd)
 }
