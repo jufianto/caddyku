@@ -17,7 +17,7 @@ func caddyfileBlock(label string, entries []DomainEntry) string {
 	for _, e := range entries {
 		if e.RedirectWWW {
 			sb.WriteString("www." + e.Domain + " {\n")
-			sb.WriteString(fmt.Sprintf("    redir https://%s{uri} 308\n", e.Domain))
+			sb.WriteString(fmt.Sprintf("\tredir https://%s{uri} 308\n", e.Domain))
 			sb.WriteString("}\n\n")
 		}
 		sb.WriteString(e.Domain + " {\n")
@@ -25,11 +25,11 @@ func caddyfileBlock(label string, entries []DomainEntry) string {
 			sb.WriteString(indentBlock(e.Body))
 		} else {
 			if e.BasicAuth != nil {
-				sb.WriteString("    basic_auth {\n")
-				sb.WriteString(fmt.Sprintf("        %s %s\n", e.BasicAuth.User, e.BasicAuth.Hash))
-				sb.WriteString("    }\n")
+				sb.WriteString("\tbasic_auth {\n")
+				sb.WriteString(fmt.Sprintf("\t\t%s %s\n", e.BasicAuth.User, e.BasicAuth.Hash))
+				sb.WriteString("\t}\n")
 			}
-			sb.WriteString(fmt.Sprintf("    reverse_proxy %s\n", e.Upstream))
+			sb.WriteString(fmt.Sprintf("\treverse_proxy %s\n", e.Upstream))
 		}
 		sb.WriteString("}\n\n")
 	}
@@ -265,7 +265,11 @@ func parseEntry(domain string, bodyLines []string) DomainEntry {
 
 	dedented := make([]string, len(bodyLines))
 	for i, l := range bodyLines {
-		dedented[i] = strings.TrimPrefix(l, "    ")
+		if rest, ok := strings.CutPrefix(l, "\t"); ok {
+			dedented[i] = rest
+		} else {
+			dedented[i] = strings.TrimPrefix(l, "    ")
+		}
 	}
 	entry.Body = strings.Join(dedented, "\n")
 
@@ -321,6 +325,8 @@ func findBlockLabels(content string) []string {
 	return labels
 }
 
+// indentBlock nests body one level deeper. Leading indentation is normalized
+// to tabs (4 spaces = 1 level) so the result satisfies caddy fmt.
 func indentBlock(body string) string {
 	body = strings.Trim(body, "\n")
 	if body == "" {
@@ -333,8 +339,22 @@ func indentBlock(body string) string {
 			sb.WriteString("\n")
 			continue
 		}
-		sb.WriteString("    ")
-		sb.WriteString(line)
+		depth := 1
+		for {
+			if rest, ok := strings.CutPrefix(line, "\t"); ok {
+				depth++
+				line = rest
+				continue
+			}
+			if rest, ok := strings.CutPrefix(line, "    "); ok {
+				depth++
+				line = rest
+				continue
+			}
+			break
+		}
+		sb.WriteString(strings.Repeat("\t", depth))
+		sb.WriteString(strings.TrimLeft(line, " "))
 		sb.WriteString("\n")
 	}
 	return sb.String()

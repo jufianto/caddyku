@@ -15,13 +15,11 @@ func entries(pairs ...string) []DomainEntry {
 
 func TestAddBlockContentAppendsNewBlock(t *testing.T) {
 	got := AddBlockContent("", "myapp", entries("myapp.com", "myapp-backend:8080"))
-	want := `# BEGIN caddyku:myapp
-myapp.com {
-    reverse_proxy myapp-backend:8080
-}
-
-# END caddyku:myapp
-`
+	want := "# BEGIN caddyku:myapp\n" +
+		"myapp.com {\n" +
+		"\treverse_proxy myapp-backend:8080\n" +
+		"}\n\n" +
+		"# END caddyku:myapp\n"
 	if got != want {
 		t.Errorf("got:\n%q\nwant:\n%q", got, want)
 	}
@@ -34,7 +32,7 @@ func TestAddBlockContentReplacesExistingBlock(t *testing.T) {
 	if strings.Contains(got, "8000") {
 		t.Errorf("old upstream still present:\n%s", got)
 	}
-	if !strings.Contains(got, "reverse_proxy myapp-backend:8080") {
+	if !strings.Contains(got, "\treverse_proxy myapp-backend:8080") {
 		t.Errorf("new upstream missing:\n%s", got)
 	}
 	if strings.Count(got, "# BEGIN caddyku:myapp") != 1 {
@@ -55,7 +53,7 @@ func TestAddBlockContentUsesBodyWhenSet(t *testing.T) {
 		Domain: "myapp.com",
 		Body:   "handle /uploads/* {\n    reverse_proxy b:8080\n}",
 	}})
-	if !strings.Contains(got, "    handle /uploads/* {\n        reverse_proxy b:8080\n    }\n") {
+	if !strings.Contains(got, "\thandle /uploads/* {\n\t\treverse_proxy b:8080\n\t}\n") {
 		t.Errorf("body not indented as expected:\n%s", got)
 	}
 }

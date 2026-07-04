@@ -73,20 +73,17 @@ func TestCaddyfileBlockHelpers(t *testing.T) {
 		BasicAuth:   &BasicAuth{User: "admin", Hash: "$2a$14$hash"},
 	}})
 
-	want := `# BEGIN caddyku:myapp
-www.myapp.com {
-    redir https://myapp.com{uri} 308
-}
-
-myapp.com {
-    basic_auth {
-        admin $2a$14$hash
-    }
-    reverse_proxy myapp-backend:8080
-}
-
-# END caddyku:myapp
-`
+	want := "# BEGIN caddyku:myapp\n" +
+		"www.myapp.com {\n" +
+		"\tredir https://myapp.com{uri} 308\n" +
+		"}\n\n" +
+		"myapp.com {\n" +
+		"\tbasic_auth {\n" +
+		"\t\tadmin $2a$14$hash\n" +
+		"\t}\n" +
+		"\treverse_proxy myapp-backend:8080\n" +
+		"}\n\n" +
+		"# END caddyku:myapp\n"
 	if got != want {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}
