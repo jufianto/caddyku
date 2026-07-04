@@ -3,7 +3,7 @@
 All notable changes to caddyku are documented here. Versions follow
 [SemVer](https://semver.org); the format follows [Keep a Changelog](https://keepachangelog.com).
 
-## [Unreleased]
+## [v0.3.0] — 2026-07-05
 
 ### Added
 
@@ -70,6 +70,7 @@ tell you why a domain is 502ing.
 
 - Initial release: `init`, `init-app`, `add`, `remove`, `sync`, `reload`, `list`.
 
+[v0.3.0]: https://github.com/jufianto/caddyku/compare/v0.2.0...v0.3.0
 [v0.2.0]: https://github.com/jufianto/caddyku/compare/v0.1.2...v0.2.0
 [v0.1.2]: https://github.com/jufianto/caddyku/compare/v0.1.1...v0.1.2
 [v0.1.1]: https://github.com/jufianto/caddyku/compare/v0.1.0...v0.1.1
