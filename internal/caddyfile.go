@@ -125,6 +125,82 @@ func ListDomains(path string) ([]string, error) {
 	return domains, nil
 }
 
+// ManagedBlock is one caddyku-managed section of the Caddyfile.
+type ManagedBlock struct {
+	Label   string
+	Entries []DomainEntry
+}
+
+var siteStartRe = regexp.MustCompile(`^(\S+)\s*\{\s*$`)
+
+// ParseManagedBlocks parses the caddyku-managed sections out of Caddyfile
+// content. An entry that is exactly one reverse_proxy directive gets only
+// Upstream set; anything else keeps its raw Body, plus a best-effort Upstream
+// from the first reverse_proxy directive found so callers can health-check it.
+func ParseManagedBlocks(content string) []ManagedBlock {
+	lines := strings.Split(content, "\n")
+	var blocks []ManagedBlock
+	for i := 0; i < len(lines); {
+		label, ok := strings.CutPrefix(lines[i], beginPrefix)
+		if !ok {
+			i++
+			continue
+		}
+		block := ManagedBlock{Label: strings.TrimSpace(label)}
+		i++
+		for i < len(lines) && !strings.HasPrefix(lines[i], endPrefix) {
+			m := siteStartRe.FindStringSubmatch(lines[i])
+			if m == nil {
+				i++
+				continue
+			}
+			i++
+			start := i
+			for i < len(lines) && lines[i] != "}" {
+				i++
+			}
+			block.Entries = append(block.Entries, parseEntry(m[1], lines[start:i]))
+			if i < len(lines) {
+				i++ // skip the closing }
+			}
+		}
+		blocks = append(blocks, block)
+	}
+	return blocks
+}
+
+func parseEntry(domain string, bodyLines []string) DomainEntry {
+	entry := DomainEntry{Domain: domain}
+
+	var directives []string
+	for _, l := range bodyLines {
+		if strings.TrimSpace(l) != "" {
+			directives = append(directives, strings.TrimSpace(l))
+		}
+	}
+
+	if len(directives) == 1 {
+		if up, ok := strings.CutPrefix(directives[0], "reverse_proxy "); ok {
+			entry.Upstream = strings.TrimSpace(up)
+			return entry
+		}
+	}
+
+	dedented := make([]string, len(bodyLines))
+	for i, l := range bodyLines {
+		dedented[i] = strings.TrimPrefix(l, "    ")
+	}
+	entry.Body = strings.Join(dedented, "\n")
+
+	for _, d := range directives {
+		if up, ok := strings.CutPrefix(d, "reverse_proxy "); ok {
+			entry.Upstream = strings.Fields(up)[0]
+			break
+		}
+	}
+	return entry
+}
+
 func replaceBlock(content, label string, entries []DomainEntry) string {
 	begin := beginPrefix + label
 	end := endPrefix + label

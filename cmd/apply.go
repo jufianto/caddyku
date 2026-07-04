@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"bytes"
 	"fmt"
 	"os/exec"
 	"regexp"
@@ -56,10 +55,8 @@ func applyCaddyfile(oldContent, newContent string, reload bool) error {
 }
 
 func caddyProxyRunning() bool {
-	cmd := exec.Command("docker", "compose", "ps", "--status", "running", "-q", caddyService)
-	cmd.Dir = proxyDir
-	out, err := cmd.Output()
-	return err == nil && len(bytes.TrimSpace(out)) > 0
+	id, err := internal.ComposeRunningID(proxyDir, caddyService)
+	return err == nil && id != ""
 }
 
 func validateCaddyConfig() (string, error) {

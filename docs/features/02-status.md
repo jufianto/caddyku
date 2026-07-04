@@ -1,6 +1,6 @@
 # Feature 2 — `caddyku status`
 
-**Status:** planned
+**Status:** implemented
 **Effort:** medium
 **Priority:** high (highest user-facing value)
 

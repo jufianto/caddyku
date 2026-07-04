@@ -113,6 +113,52 @@ func TestSyncBlocksContentIsIdempotent(t *testing.T) {
 	}
 }
 
+func TestParseManagedBlocksRoundTrip(t *testing.T) {
+	unmanaged := "hand.example.com {\n    respond \"hi\"\n}\n"
+	content := AddBlockContent(unmanaged, "myapp", entries("myapp.com", "myapp-backend:8080", "api.myapp.com", "myapp-backend:8080"))
+	content = AddBlockContent(content, "custom", []DomainEntry{{
+		Domain: "custom.com",
+		Body:   "handle /uploads/* {\n    reverse_proxy files:9000\n}\nreverse_proxy app:3000",
+	}})
+
+	blocks := ParseManagedBlocks(content)
+	if len(blocks) != 2 {
+		t.Fatalf("got %d blocks, want 2 (unmanaged content must be ignored): %+v", len(blocks), blocks)
+	}
+
+	myapp := blocks[0]
+	if myapp.Label != "myapp" || len(myapp.Entries) != 2 {
+		t.Fatalf("unexpected first block: %+v", myapp)
+	}
+	if myapp.Entries[0].Domain != "myapp.com" || myapp.Entries[0].Upstream != "myapp-backend:8080" {
+		t.Errorf("unexpected entry: %+v", myapp.Entries[0])
+	}
+	if myapp.Entries[0].Body != "" {
+		t.Errorf("plain upstream entry should have no body: %+v", myapp.Entries[0])
+	}
+
+	custom := blocks[1]
+	if len(custom.Entries) != 1 {
+		t.Fatalf("unexpected custom block: %+v", custom)
+	}
+	e := custom.Entries[0]
+	if e.Body == "" {
+		t.Error("custom entry lost its body")
+	}
+	if e.Upstream != "files:9000" {
+		t.Errorf("best-effort upstream: got %q, want files:9000", e.Upstream)
+	}
+}
+
+func TestParseManagedBlocksEmpty(t *testing.T) {
+	if blocks := ParseManagedBlocks(""); len(blocks) != 0 {
+		t.Errorf("expected no blocks, got %+v", blocks)
+	}
+	if blocks := ParseManagedBlocks("plain.com {\n    respond \"x\"\n}\n"); len(blocks) != 0 {
+		t.Errorf("unmanaged-only content should yield no blocks, got %+v", blocks)
+	}
+}
+
 func TestBlockLabelAtLine(t *testing.T) {
 	content := "outside {\n}\n" + AddBlockContent("", "myapp", entries("myapp.com", "b:8080"))
 	// Line 1-2: unmanaged. Line 3: BEGIN. Line 4: myapp.com {.
