@@ -63,7 +63,7 @@ caddyku version
 
 ### Option 2 — Install with Go
 
-If you have Go 1.21+ installed:
+If you have Go 1.26+ installed (older Go 1.21+ also works — it auto-downloads the required toolchain):
 
 ```bash
 go install github.com/jufianto/caddyku@latest
