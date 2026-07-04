@@ -111,18 +111,19 @@ func BlockLabelAtLine(content string, line int) string {
 	return ""
 }
 
-func ListDomains(path string) ([]string, error) {
-	content, err := ReadCaddyfile(path)
-	if err != nil {
-		return nil, err
+// UnmanagedDomains returns site addresses defined outside any managed block,
+// so listings can reflect the whole Caddyfile.
+func UnmanagedDomains(content string) []string {
+	for _, label := range findBlockLabels(content) {
+		content = deleteBlock(content, label)
 	}
-	re := regexp.MustCompile(`(?m)^(\S+)\s*\{`)
-	matches := re.FindAllStringSubmatch(content, -1)
 	var domains []string
-	for _, m := range matches {
-		domains = append(domains, m[1])
+	for _, line := range strings.Split(content, "\n") {
+		if m := siteStartRe.FindStringSubmatch(line); m != nil {
+			domains = append(domains, m[1])
+		}
 	}
-	return domains, nil
+	return domains
 }
 
 // ManagedBlock is one caddyku-managed section of the Caddyfile.

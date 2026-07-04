@@ -159,6 +159,20 @@ func TestParseManagedBlocksEmpty(t *testing.T) {
 	}
 }
 
+func TestUnmanagedDomains(t *testing.T) {
+	unmanaged := "hand.example.com {\n    respond \"hi\"\n}\n"
+	content := AddBlockContent(unmanaged, "myapp", entries("myapp.com", "b:8080"))
+
+	got := UnmanagedDomains(content)
+	if len(got) != 1 || got[0] != "hand.example.com" {
+		t.Errorf("got %v, want [hand.example.com]", got)
+	}
+
+	if got := UnmanagedDomains(AddBlockContent("", "myapp", entries("myapp.com", "b:8080"))); len(got) != 0 {
+		t.Errorf("managed-only content should yield none, got %v", got)
+	}
+}
+
 func TestBlockLabelAtLine(t *testing.T) {
 	content := "outside {\n}\n" + AddBlockContent("", "myapp", entries("myapp.com", "b:8080"))
 	// Line 1-2: unmanaged. Line 3: BEGIN. Line 4: myapp.com {.

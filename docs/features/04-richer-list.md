@@ -1,6 +1,6 @@
 # Feature 4 — Richer `caddyku list`
 
-**Status:** planned
+**Status:** implemented
 **Effort:** small
 **Priority:** medium (after features 1–3)
 
