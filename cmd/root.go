@@ -49,7 +49,7 @@ func caddyfilePath() string {
 
 func reloadCaddy() error {
 	fmt.Println("Reloading Caddy...")
-	cmd := exec.Command("docker", "compose", "exec", caddyService, "caddy", "reload", "--config", "/etc/caddy/Caddyfile")
+	cmd := exec.Command("docker", "compose", "exec", "-T", caddyService, "caddy", "reload", "--config", "/etc/caddy/Caddyfile")
 	cmd.Dir = proxyDir
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
