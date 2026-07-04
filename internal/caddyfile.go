@@ -187,6 +187,11 @@ func BlockLabelAtLine(content string, line int) string {
 	return ""
 }
 
+// unmanagedSiteRe matches a site block opener at column 0, including
+// multi-address sites ("a.com, b.com {"). Snippet definitions ("(name) {"),
+// the global options block ("{"), and comments are excluded.
+var unmanagedSiteRe = regexp.MustCompile(`^([^\s#({][^{]*)\{\s*$`)
+
 // UnmanagedDomains returns site addresses defined outside any managed block,
 // so listings can reflect the whole Caddyfile.
 func UnmanagedDomains(content string) []string {
@@ -195,8 +200,14 @@ func UnmanagedDomains(content string) []string {
 	}
 	var domains []string
 	for _, line := range strings.Split(content, "\n") {
-		if m := siteStartRe.FindStringSubmatch(line); m != nil {
-			domains = append(domains, m[1])
+		m := unmanagedSiteRe.FindStringSubmatch(line)
+		if m == nil {
+			continue
+		}
+		for _, addr := range strings.Split(m[1], ",") {
+			if addr = strings.TrimSpace(addr); addr != "" {
+				domains = append(domains, addr)
+			}
 		}
 	}
 	return domains

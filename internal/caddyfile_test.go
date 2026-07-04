@@ -251,6 +251,29 @@ func TestUnmanagedDomains(t *testing.T) {
 	}
 }
 
+func TestUnmanagedDomainsComplexConfig(t *testing.T) {
+	content := `{
+	email admin@example.com
+}
+
+(logging) {
+	log {
+		output stdout
+	}
+}
+
+a.com, www.a.com {
+	import logging
+	reverse_proxy a:8080
+}
+`
+	got := UnmanagedDomains(content)
+	want := []string{"a.com", "www.a.com"}
+	if len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
+		t.Errorf("got %v, want %v (global block and snippet must be excluded)", got, want)
+	}
+}
+
 func TestBlockLabelAtLine(t *testing.T) {
 	content := "outside {\n}\n" + AddBlockContent("", "myapp", entries("myapp.com", "b:8080"))
 	// Line 1-2: unmanaged. Line 3: BEGIN. Line 4: myapp.com {.

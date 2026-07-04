@@ -37,8 +37,16 @@ var syncCmd = &cobra.Command{
 			if _, err := os.Stat(configPath); os.IsNotExist(err) {
 				continue
 			}
-			cfg, err := internal.ParseConfig(configPath)
+			cfg, err := internal.ReadAppConfig(configPath)
 			if err != nil {
+				fmt.Printf("  warning: skipping %s: %v\n", configPath, err)
+				continue
+			}
+			if len(cfg.Domains) == 0 {
+				fmt.Printf("  found: %s (no domains, skipped)\n", configPath)
+				continue
+			}
+			if err := internal.ValidateDomains(cfg); err != nil {
 				fmt.Printf("  warning: skipping %s: %v\n", configPath, err)
 				continue
 			}
