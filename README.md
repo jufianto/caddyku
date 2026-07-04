@@ -191,8 +191,11 @@ This scans `~/projects/*/caddyku.yaml`, merges all domains into the `Caddyfile`,
 | `caddyku remove` | Remove a domain from the Caddyfile |
 | `caddyku sync` | Scan all projects and rebuild the Caddyfile |
 | `caddyku reload` | Reload Caddy without downtime |
-| `caddyku list` | List all domains in the current Caddyfile |
+| `caddyku list` | List domains with their project and upstream (`--check` adds health) |
+| `caddyku status` | Check the proxy, the network, and every domain's upstream container |
 | `caddyku init-app` | Patch an app's docker-compose.yml and create caddyku.yaml |
+
+Every mutating command (`add`, `remove`, `sync`) validates the new Caddyfile inside the container before reloading and restores the previous one if anything fails, and supports `--dry-run` to preview the change as a diff without writing anything.
 
 ### Global flags
 
@@ -213,6 +216,9 @@ caddyku add --config ~/projects/myapp/caddyku.yaml
 
 # Add without reloading
 caddyku add --domain app.com --upstream myapp-backend:8080 --no-reload
+
+# Preview the change without writing anything
+caddyku add --domain app.com --upstream myapp-backend:8080 --dry-run
 ```
 
 ### `caddyku remove`
@@ -281,7 +287,26 @@ After running `init-app --service backend --container myapp-backend`, the `backe
 ```bash
 caddyku sync
 caddyku sync --projects-dir /srv/projects
+caddyku sync --dry-run    # show the Caddyfile diff without applying it
 ```
+
+### `caddyku status`
+
+```bash
+caddyku status
+```
+
+```
+caddy-proxy: running (caddy-proxy)
+caddy-net:   exists (3 container(s) attached)
+
+DOMAIN            UPSTREAM             STATUS
+myapp.com         myapp-backend:8080   OK
+staging.other.com other-backend:3000   container not running
+old.example.com   legacy-api:9000      container not on caddy-net
+```
+
+Exits non-zero if anything is wrong, so it works in scripts and health checks.
 
 ## `caddyku.yaml` format
 
