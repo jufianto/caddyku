@@ -19,9 +19,11 @@ var (
 )
 
 var rootCmd = &cobra.Command{
-	Use:     "caddyku",
-	Short:   "Manage Caddy reverse proxy for multiple Docker projects",
-	Version: version,
+	Use:           "caddyku",
+	Short:         "Manage Caddy reverse proxy for multiple Docker projects",
+	Version:       version,
+	SilenceUsage:  true,
+	SilenceErrors: true,
 }
 
 func Execute() {
