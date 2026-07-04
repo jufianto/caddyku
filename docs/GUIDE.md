@@ -263,6 +263,13 @@ Flags that work on `add` / `remove` / `sync`:
 Global flags (defaults fit the standard layout): `--proxy-dir` (`~/projects/caddy-proxy`),
 `--projects-dir` (`~/projects`), `--caddy-service` (`caddy`).
 
+## Can it handle my complicated Caddy setup?
+
+Almost certainly — see [compatibility.md](compatibility.md) for the full matrix. The short
+version: simple things are YAML fields, anything inside a site block goes in `body:`,
+whole-file things (global options, snippets) are hand-written and preserved, and plugins
+come from swapping the Caddy image. Validation-with-rollback protects all four paths.
+
 ## Mental model in one paragraph
 
 One Caddy container owns ports 80/443 for the whole machine. Every app declares "my
