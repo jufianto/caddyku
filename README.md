@@ -495,4 +495,8 @@ Handled entirely by Caddy:
 
 ## License
 
-MIT
+Released under the [MIT License](LICENSE).
+
+## Contributing
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).

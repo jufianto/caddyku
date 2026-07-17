@@ -1,0 +1,24 @@
+# Binaries
+/caddyku
+*.exe
+*.dll
+*.so
+*.dylib
+
+# GoReleaser output
+/dist/
+
+# Test artifacts
+*.test
+*.out
+coverage.*
+
+# Go workspace
+go.work
+go.work.sum
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
