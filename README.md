@@ -1,5 +1,10 @@
 # caddyku
 
+[![CI](https://github.com/jufianto/caddyku/actions/workflows/ci.yml/badge.svg)](https://github.com/jufianto/caddyku/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/jufianto/caddyku)](https://github.com/jufianto/caddyku/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Go Reference](https://pkg.go.dev/badge/github.com/jufianto/caddyku.svg)](https://pkg.go.dev/github.com/jufianto/caddyku)
+
 A CLI wrapper around [Caddy](https://caddyserver.com/) that manages a single shared reverse proxy for all your Docker projects on one VPS.
 
 Caddy already handles everything — HTTPS, Let's Encrypt, hot reload. `caddyku` just makes it easy to register and remove domains across multiple projects without manually editing `Caddyfile` every time.
