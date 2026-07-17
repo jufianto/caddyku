@@ -1,12 +1,16 @@
 # caddyku
 
-CLI wrapper around Caddy that manages a single shared reverse proxy for multiple Docker
-Compose projects on one VPS. It edits one managed `Caddyfile` and reloads Caddy — nothing
-more.
+Guidance for anyone (human or coding agent) working on caddyku. New contributors should
+also read [CONTRIBUTING.md](CONTRIBUTING.md); the design rationale lives in
+[docs/design-principles.md](docs/design-principles.md).
+
+caddyku is a CLI wrapper around Caddy that manages a single shared reverse proxy for
+multiple Docker Compose projects on one VPS. It edits one managed `Caddyfile` and reloads
+Caddy — nothing more.
 
 Docs split: `README.md` and `USAGE.md` at the root are **public-facing** (reference and
-use-case guide). Everything under `docs/` is **internal** working material (plans, specs,
-compatibility research) — keep user docs out of there.
+use-case guide). Everything under `docs/` is **internal** working material (design
+principles, compatibility research, archived feature specs) — keep user docs out of there.
 
 ## Architecture
 
